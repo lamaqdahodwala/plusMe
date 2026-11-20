@@ -16,6 +16,7 @@
 
 		<nav class="nav-links">
 			<a href="/home" class:active={page.url.pathname.startsWith('/home')}>Home</a>
+			<a href="/schedule" class:active={page.url.pathname.startsWith('/schedule')}>Schedule</a>
 			<a href="/discover" class:active={page.url.pathname.startsWith('/discover')}>Discover</a>
 			<a href="/messages" class:active={page.url.pathname.startsWith('/messages')}>Messages</a>
 		</nav>

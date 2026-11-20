@@ -13,7 +13,12 @@ export function expandBlocks(blocks: ScheduleBlockRow[], range: DateRange): Sche
 
 function oneTimeOccurrence(block: ScheduleBlockRow, range: DateRange): ScheduleItem[] {
 	if (!block.once_start || !block.once_end) return [];
-	const item = toItem(block, `class:${block.seid}`, new Date(block.once_start), new Date(block.once_end));
+	const item = toItem(
+		block,
+		`class:${block.seid}`,
+		new Date(block.once_start),
+		new Date(block.once_end)
+	);
 	return overlaps(item, range) ? [item] : [];
 }
 
