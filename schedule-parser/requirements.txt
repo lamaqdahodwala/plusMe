@@ -1,0 +1,7 @@
+pydantic
+python-dotenv
+pymupdf
+Pillow
+numpy
+opencv-python
+rapidocr-onnxruntime
