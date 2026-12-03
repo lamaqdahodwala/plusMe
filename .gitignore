@@ -1,5 +1,10 @@
 node_modules
 
+# Schedule parser datasets
+schedule-parser/dataset/raw/
+schedule-parser/dataset/processed/
+schedule-parser/dataset/annotations/
+
 # Output
 .output
 .vercel
@@ -15,6 +20,7 @@ Thumbs.db
 # Env
 .env
 .env.*
+.venv/
 !.env.example
 !.env.test
 
