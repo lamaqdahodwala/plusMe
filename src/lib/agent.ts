@@ -51,15 +51,24 @@ const CLASSIFICATION_RULES = `CLASSIFICATION RULES:
 
 const EXTRACTION_RULES = `EXTRACTION RULES:
 - Never invent missing information. Use null instead.
-- Resolve relative dates (e.g. "next Friday") against today's date, but use null when the result is ambiguous.
+- Weekday reference semantics: "next <weekday>" (e.g. "next Thursday") means that weekday in the FOLLOWING week (the week after the current one), NOT the upcoming instance later this week. "this <weekday>" (e.g. "this Thursday") means that weekday in the current week. A bare weekday usually means the next upcoming instance.
+- When resolving relative dates, first identify today's weekday and which week it falls in, then count forward carefully before returning the date. Use null when the result is ambiguous.
 - Normalize dates to YYYY-MM-DD and start times to HH:MM (24-hour).
 - Express duration in hours, computing it from the start and end times when both are given.
 - Use the organization name to resolve references such as "our office" or "our usual room" only when the post itself supports it.`;
 
+function weekdayOf(date: string) {
+	const [year, month, day] = date.split('-').map(Number);
+	return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString('en-US', {
+		weekday: 'long',
+		timeZone: 'UTC'
+	});
+}
+
 function buildSystemPrompt(currentDate: string) {
 	return `You extract campus events from Instagram posts published by university organizations.
 
-Today's date is ${currentDate}. Use it to resolve relative dates.
+Today's date is ${currentDate} (${weekdayOf(currentDate)}). Use it to resolve relative dates.
 
 Determine whether the post advertises an actual event hosted by the given organization and extract the available information.
 
@@ -80,7 +89,7 @@ function getAgent(currentDate: string) {
 
 	const agent = createDeepAgent({
 		model: new ChatOpenAI({
-			model: 'openai/gpt-4o-mini',
+			model: 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning-20260428:free',
 			apiKey,
 			temperature: 0,
 			configuration: { baseURL: 'https://openrouter.ai/api/v1' }
