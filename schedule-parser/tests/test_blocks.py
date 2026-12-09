@@ -9,7 +9,7 @@ from app.detection.blocks import detect_class_blocks
 
 IMAGE_PATH = (
     "dataset/raw/images/"
-    "528464486_2230179910728259_2637737970973841255_n.jpg"
+    "528560125_777765724756524_866849540196552192_n.png"
 )
 
 

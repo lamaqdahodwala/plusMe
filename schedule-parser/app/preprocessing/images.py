@@ -5,34 +5,24 @@ from PIL import Image
 
 
 def preprocess_image(image: Image.Image):
-    """
-    Prepare an image for OCR while preserving
-    the original image for visual layout detection.
-    """
-
     rgb = np.array(image.convert("RGB"))
-
-    # Convert to OpenCV format.
-    bgr = cv2.cvtColor(
-        rgb,
-        cv2.COLOR_RGB2BGR
-    )
+    bgr = cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
 
     gray = cv2.cvtColor(
         bgr,
-        cv2.COLOR_BGR2GRAY
+        cv2.COLOR_BGR2GRAY,
     )
 
-    # Improve contrast.
     clahe = cv2.createCLAHE(
         clipLimit=2.0,
-        tileGridSize=(8, 8)
+        tileGridSize=(8, 8),
     )
 
     enhanced = clahe.apply(gray)
 
-    # Upscale small screenshots.
     height, width = enhanced.shape
+
+    scale = 1.0
 
     if width < 1800:
         scale = 1800 / width
@@ -42,20 +32,29 @@ def preprocess_image(image: Image.Image):
             None,
             fx=scale,
             fy=scale,
-            interpolation=cv2.INTER_CUBIC
+            interpolation=cv2.INTER_CUBIC,
         )
 
-    # Reduce minor image noise.
+    # Enlarge the color image using the same scale.
+    enlarged_bgr = cv2.resize(
+        bgr,
+        None,
+        fx=scale,
+        fy=scale,
+        interpolation=cv2.INTER_CUBIC,
+    )
+
     enhanced = cv2.fastNlMeansDenoising(
         enhanced,
         None,
         10,
         7,
-        21
+        21,
     )
 
     return {
         "original": bgr,
+        "enlarged_bgr": enlarged_bgr,
         "grayscale": gray,
         "enhanced": enhanced,
     }

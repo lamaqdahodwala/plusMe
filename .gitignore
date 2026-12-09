@@ -4,6 +4,7 @@ node_modules
 schedule-parser/dataset/raw/
 schedule-parser/dataset/processed/
 schedule-parser/dataset/annotations/
+extracted_events.json
 
 # Output
 .output

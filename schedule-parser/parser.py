@@ -117,7 +117,7 @@ def load_pages(file_path):
     extension = os.path.splitext(file_path)[1].lower()
 
     if extension == ".pdf":
-        document = fitz.open(file_path)
+        document = pymupdf.open(file_path)
 
         if len(document) > 12:
             document.close()
@@ -129,7 +129,7 @@ def load_pages(file_path):
 
         for page in document:
             pix = page.get_pixmap(
-                matrix=fitz.Matrix(2, 2),
+                matrix=pymupdf.Matrix(2, 2),
                 alpha=False
             )
             pages.append(
@@ -189,6 +189,19 @@ def crop_weekday(image, day, left_ratio, right_ratio):
 
     return result
 
+def crop_detected_block(image, block, padding=8):
+    x = block["x"]
+    y = block["y"]
+    w = block["width"]
+    h = block["height"]
+
+    left = max(0, x - padding)
+    top = max(0, y - padding)
+
+    right = min(image.width, x + w + padding)
+    bottom = min(image.height, y + h + padding)
+
+    return image.crop((left, top, right, bottom))
 
 def normalize_course_code(meeting):
     """
