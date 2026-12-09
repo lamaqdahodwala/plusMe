@@ -1,0 +1,121 @@
+import { OPENROUTER_API_KEY } from '$app/env/private';
+import { ChatOpenAI } from '@langchain/openai';
+import { createDeepAgent } from 'deepagents';
+import { toolStrategy } from 'langchain';
+import { z } from 'zod';
+
+export const instagramEventSchema = z.object({
+	isEvent: z
+		.boolean()
+		.describe('Whether the post advertises an actual event hosted by the organization.'),
+	title: z
+		.string()
+		.nullable()
+		.describe(
+			'A descriptive title of the event. Use null when the post does not advertise an actual event.'
+		),
+	description: z
+		.string()
+		.nullable()
+		.describe('A summary of what will be happening at the event. Use null when unknown.'),
+	location: z
+		.string()
+		.nullable()
+		.describe(
+			'Where the event will be occurring, including a room or building when provided. Use null when unknown.'
+		),
+	time: z
+		.string()
+		.nullable()
+		.describe('The start time of the event in HH:MM (24-hour) format. Use null when unknown.'),
+	date: z
+		.string()
+		.nullable()
+		.describe('The date of the event in YYYY-MM-DD format. Use null when ambiguous or unknown.'),
+	duration: z
+		.number()
+		.nullable()
+		.describe(
+			'How long the event will last, in hours. Use null when it cannot be determined from the post.'
+		)
+});
+
+export type InstagramEvent = z.infer<typeof instagramEventSchema>;
+
+const CLASSIFICATION_RULES = `CLASSIFICATION RULES:
+1. An event announcement is still an event even if some details are missing.
+2. Phrases like "save the date", "join us", "register now", "we are hosting", and "coming soon" can indicate an event.
+3. Do NOT require a specific date, time, or location to classify something as an event.
+4. A holiday greeting, general announcement, or unrelated promotional post is NOT an event unless it advertises a specific activity or gathering.
+5. Set isEvent to false when the post does not advertise an event, and return null for every other field.`;
+
+const EXTRACTION_RULES = `EXTRACTION RULES:
+- Never invent missing information. Use null instead.
+- Resolve relative dates (e.g. "next Friday") against today's date, but use null when the result is ambiguous.
+- Normalize dates to YYYY-MM-DD and start times to HH:MM (24-hour).
+- Express duration in hours, computing it from the start and end times when both are given.
+- Use the organization name to resolve references such as "our office" or "our usual room" only when the post itself supports it.`;
+
+function buildSystemPrompt(currentDate: string) {
+	return `You extract campus events from Instagram posts published by university organizations.
+
+Today's date is ${currentDate}. Use it to resolve relative dates.
+
+Determine whether the post advertises an actual event hosted by the given organization and extract the available information.
+
+${CLASSIFICATION_RULES}
+
+${EXTRACTION_RULES}`;
+}
+
+let cachedAgent: { date: string; agent: ReturnType<typeof createDeepAgent> } | undefined;
+
+function getAgent(currentDate: string) {
+	if (cachedAgent?.date === currentDate) return cachedAgent.agent;
+
+	const apiKey = OPENROUTER_API_KEY;
+	if (!apiKey) {
+		throw new Error('OPENROUTER_API_KEY is not set');
+	}
+
+	const agent = createDeepAgent({
+		model: new ChatOpenAI({
+			model: 'openai/gpt-4o-mini',
+			apiKey,
+			temperature: 0,
+			configuration: { baseURL: 'https://openrouter.ai/api/v1' }
+		}),
+		systemPrompt: buildSystemPrompt(currentDate),
+		responseFormat: toolStrategy(instagramEventSchema)
+	});
+
+	cachedAgent = { date: currentDate, agent };
+
+	return agent;
+}
+
+export async function parseInstagramEvent(
+	caption: string,
+	organization: string
+): Promise<InstagramEvent> {
+	const currentDate = new Date().toISOString().slice(0, 10);
+
+	const result = await getAgent(currentDate).invoke({
+		messages: [
+			{
+				role: 'user',
+				content: `Organization: ${organization}
+
+Instagram caption:
+${caption}`
+			}
+		]
+	});
+
+	const event = result.structuredResponse;
+	if (!event) {
+		throw new Error('The agent did not return a structured event');
+	}
+
+	return event;
+}
