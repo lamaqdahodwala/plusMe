@@ -4,10 +4,20 @@ import { createDeepAgent } from 'deepagents';
 import { toolStrategy } from 'langchain';
 import { z } from 'zod';
 
+export const EVENT_TAGS = ['Career', 'Social', 'Academic', 'Sports'] as const;
+
 export const instagramEventSchema = z.object({
 	isEvent: z
 		.boolean()
 		.describe('Whether the post advertises an actual event hosted by the organization.'),
+	tags: z
+		.array(z.enum(EVENT_TAGS))
+		.refine((tags) => new Set(tags).size === tags.length, {
+			message: 'Tags must not contain duplicates.'
+		})
+		.describe(
+			'Zero or more categories for the event. Choose only from Career, Social, Academic, and Sports. Do not repeat a tag. Use an empty array when the post does not advertise an event.'
+		),
 	title: z
 		.string()
 		.nullable()
@@ -47,10 +57,11 @@ const CLASSIFICATION_RULES = `CLASSIFICATION RULES:
 2. Phrases like "save the date", "join us", "register now", "we are hosting", and "coming soon" can indicate an event.
 3. Do NOT require a specific date, time, or location to classify something as an event.
 4. A holiday greeting, general announcement, or unrelated promotional post is NOT an event unless it advertises a specific activity or gathering.
-5. Set isEvent to false when the post does not advertise an event, and return null for every other field.`;
+5. Set isEvent to false when the post does not advertise an event, return null for every other field, and return an empty tags array.`;
 
 const EXTRACTION_RULES = `EXTRACTION RULES:
 - Never invent missing information. Use null instead.
+- Choose tags only from Career, Social, Academic, and Sports. Include every category that clearly applies, never repeat a tag, and use an empty array when none apply.
 - Weekday reference semantics: "next <weekday>" (e.g. "next Thursday") means that weekday in the FOLLOWING week (the week after the current one), NOT the upcoming instance later this week. "this <weekday>" (e.g. "this Thursday") means that weekday in the current week. A bare weekday usually means the next upcoming instance.
 - When resolving relative dates, first identify today's weekday and which week it falls in, then count forward carefully before returning the date. Use null when the result is ambiguous.
 - Normalize dates to YYYY-MM-DD and start times to HH:MM (24-hour).

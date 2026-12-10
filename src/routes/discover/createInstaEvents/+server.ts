@@ -1,6 +1,7 @@
 import { error, json } from '@sveltejs/kit';
 import { parseInstagramEvent, type InstagramEvent } from '#lib/agent.ts';
 import { buildEventInsert } from '#lib/instagram/eventInsert.ts';
+import { linkEventTags } from '#lib/instagram/eventTags.ts';
 import { getRandomEvent } from '#lib/instagram/syntheticPosts.ts';
 import type { RequestHandler } from './$types';
 import { supabaseAdmin } from '#lib/supabase/client.js';
@@ -48,8 +49,20 @@ const ingestRandomEvent: RequestHandler = async ({ locals }) => {
 		error(500, 'The event could not be saved.');
 	}
 
+	const tagError = await linkEventTags(supabaseAdmin, data.eid, parsed.tags);
+	if (tagError) {
+		console.error('Could not associate event tags:', tagError);
+		await supabaseAdmin.from('EventTag').delete().eq('eid', data.eid);
+		await supabaseAdmin.from('Event').delete().eq('eid', data.eid);
+		error(500, 'The event tags could not be saved.');
+	}
+
 	return json(
-		{ event: data, post: { organization: post.organization, link: post.link } },
+		{
+			event: data,
+			tags: parsed.tags,
+			post: { organization: post.organization, link: post.link }
+		},
 		{ status: 201 }
 	);
 };

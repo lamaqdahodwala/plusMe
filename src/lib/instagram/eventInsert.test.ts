@@ -11,6 +11,7 @@ const post: SyntheticInstagramPost = {
 
 const event: InstagramEvent = {
 	isEvent: true,
+	tags: ['Career', 'Social'],
 	title: 'Spring Networking Night',
 	description: 'Meet recruiters from top tech companies.',
 	location: 'Busch Student Center, Room 120',
@@ -41,6 +42,7 @@ describe('buildEventInsert', () => {
 	it('returns null for a non-event', () => {
 		const nonEvent: InstagramEvent = {
 			isEvent: false,
+			tags: [],
 			title: null,
 			description: null,
 			location: null,

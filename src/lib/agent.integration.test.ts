@@ -31,6 +31,8 @@ describe.skipIf(!process.env.RUN_LIVE_AGENT_TEST)('Instagram event agent (live)'
 		expect(event.isEvent).toBe(true);
 		expect(event.title).toBeTruthy();
 		expect(event.date).toBe(nextWeekThursdayUtc());
+		expect(Array.isArray(event.tags)).toBe(true);
+		expect(new Set(event.tags).size).toBe(event.tags.length);
 	}, 120_000);
 
 	it('returns no event for a recap of a past event', async () => {
@@ -42,6 +44,7 @@ describe.skipIf(!process.env.RUN_LIVE_AGENT_TEST)('Instagram event agent (live)'
 		console.log('Parsed recap:', JSON.stringify(event, null, 2));
 
 		expect(event.isEvent).toBe(false);
+		expect(event.tags).toEqual([]);
 		expect(event.title).toBeNull();
 		expect(event.description).toBeNull();
 		expect(event.location).toBeNull();

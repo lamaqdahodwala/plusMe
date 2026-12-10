@@ -35,8 +35,32 @@ describe.skipIf(!process.env.RUN_LIVE_API_TEST)('createInstaEvents route (live)'
 
 			console.log('Saved row:', JSON.stringify(saved, null, 2));
 			expect(saved?.name).toBe(body.event.name);
+
+			expect(Array.isArray(body.tags)).toBe(true);
+			expect(new Set(body.tags).size).toBe(body.tags.length);
+
+			const { data: links, error: linkError } = await supabaseAdmin
+				.from('EventTag')
+				.select('tid')
+				.eq('eid', eid);
+
+			expect(linkError).toBeNull();
+			expect(links?.length).toBe(body.tags.length);
+
+			const tids = (links ?? []).map((link: { tid: string }) => link.tid);
+			let linkedNames: string[] = [];
+
+			if (tids.length > 0) {
+				const { data: linkedTags } = await supabaseAdmin.from('Tag').select('name').in('tid', tids);
+
+				console.log('Linked tags:', JSON.stringify(linkedTags, null, 2));
+				linkedNames = (linkedTags ?? []).map((tag: { name: string }) => tag.name).sort();
+			}
+
+			expect(linkedNames).toEqual([...body.tags].sort());
 		} finally {
 			if (eid && !process.env.KEEP_LIVE_API_TEST_ROW) {
+				await supabaseAdmin.from('EventTag').delete().eq('eid', eid);
 				await supabaseAdmin.from('Event').delete().eq('eid', eid);
 			}
 		}

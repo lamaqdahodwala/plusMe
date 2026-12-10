@@ -1,5 +1,7 @@
 
 <script lang="ts">
+    import DemoIngestButton from '#lib/components/DemoIngestButton.svelte';
+
     type EventTagRelationship = {
         Tag: {
             name: string;
@@ -108,6 +110,8 @@
         </div>
     </header>
 
+    <DemoIngestButton />
+
     <!-- H05: SEARCH BAR -->
     <section class="search-section">
         <div class="search-wrapper">
@@ -142,7 +146,7 @@
         </div>
 
         <div class="category-filters">
-            {#each categories as category}
+            {#each categories as category (category)}
                 <button
                     class="filter-chip"
                     class:active={selectedCategory === category}
