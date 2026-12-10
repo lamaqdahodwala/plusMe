@@ -4,6 +4,9 @@ export const variables = defineEnvVars({
 	PUBLIC_SUPABASE_URL: {
 		public: true
 	},
+  PRIVATE_SUPABASE_SECRET_KEY: {
+    public: false
+  },
 	PUBLIC_SUPABASE_PUBLISHABLE_KEY: {
 		public: true
 	},
