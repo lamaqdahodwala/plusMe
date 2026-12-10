@@ -1,6 +1,6 @@
 <script lang="ts">
     import { onMount, onDestroy } from 'svelte';
-    import { supabase } from '#lib/supabase/client';
+    import { supabase } from '#lib/supabase/publicClient.js';
     import {
         getOrGenerateUserKeyPair,
         initializeEncryption,

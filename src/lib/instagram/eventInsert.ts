@@ -5,6 +5,7 @@ import type { SyntheticInstagramPost } from '#lib/instagram/syntheticPosts.ts';
 const EVENT_TIME_ZONE = 'America/New_York';
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_PATTERN = /^\d{2}:\d{2}$/;
+const DEFAULT_DURATION_HOURS = 1;
 
 export interface EventInsert {
 	name: string;
@@ -19,7 +20,7 @@ export function buildEventInsert(
 	parsed: InstagramEvent,
 	post: SyntheticInstagramPost
 ): EventInsert | null {
-	if (!parsed.title || !parsed.date || !parsed.time || parsed.duration === null) {
+	if (!parsed.title || !parsed.date || !parsed.time) {
 		return null;
 	}
 
@@ -27,7 +28,7 @@ export function buildEventInsert(
 		return null;
 	}
 
-	if (parsed.duration <= 0) {
+	if (parsed.duration !== null && parsed.duration <= 0) {
 		return null;
 	}
 
@@ -39,6 +40,6 @@ export function buildEventInsert(
 		link: post.link,
 		address: parsed.location,
 		startTime: startTime.toISOString(),
-		duration: Math.round(parsed.duration * 60)
+		duration: Math.round((parsed.duration ?? DEFAULT_DURATION_HOURS) * 60)
 	};
 }

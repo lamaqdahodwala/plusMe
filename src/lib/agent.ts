@@ -57,7 +57,8 @@ const CLASSIFICATION_RULES = `CLASSIFICATION RULES:
 2. Phrases like "save the date", "join us", "register now", "we are hosting", and "coming soon" can indicate an event.
 3. Do NOT require a specific date, time, or location to classify something as an event.
 4. A holiday greeting, general announcement, or unrelated promotional post is NOT an event unless it advertises a specific activity or gathering.
-5. Set isEvent to false when the post does not advertise an event, return null for every other field, and return an empty tags array.`;
+5. A recap, photo dump, or thank-you post about a past event is NOT a new event; set isEvent to false even if it names the event.
+6. Set isEvent to false when the post does not advertise an event, return null for every other field, and return an empty tags array.`;
 
 const EXTRACTION_RULES = `EXTRACTION RULES:
 - Never invent missing information. Use null instead.
@@ -65,7 +66,7 @@ const EXTRACTION_RULES = `EXTRACTION RULES:
 - Weekday reference semantics: "next <weekday>" (e.g. "next Thursday") means that weekday in the FOLLOWING week (the week after the current one), NOT the upcoming instance later this week. "this <weekday>" (e.g. "this Thursday") means that weekday in the current week. A bare weekday usually means the next upcoming instance.
 - When resolving relative dates, first identify today's weekday and which week it falls in, then count forward carefully before returning the date. Use null when the result is ambiguous.
 - Normalize dates to YYYY-MM-DD and start times to HH:MM (24-hour).
-- Express duration in hours, computing it from the start and end times when both are given.
+- Express duration in hours. Compute it from the start and end times when both are given; when only a start time is given, use null.
 - Use the organization name to resolve references such as "our office" or "our usual room" only when the post itself supports it.`;
 
 function weekdayOf(date: string) {

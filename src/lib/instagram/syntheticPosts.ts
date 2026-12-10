@@ -29,32 +29,32 @@ Meet recruiters from top tech companies, connect with fellow computer science st
 #HackRU #Hackathon #Rutgers`
 	},
 	{
-		organization: '@ruaisociety',
-		link: 'https://www.instagram.com/p/CzRutgersAI04/',
-		caption: `🤖 Our next Intro to Large Language Models workshop is next Tuesday at 7:00 PM in Hill Center, Room 114. We'll cover transformers, prompting, and fine-tuning, then build a small demo together. The workshop lasts 2 hours. Bring a laptop!
+		organization: '@rutgerssalsa',
+		link: 'https://www.instagram.com/p/CzRutgersSalsa04/',
+		caption: `💃 Salsa Night is back! Join the Rutgers Salsa Club this Saturday at 8:00 PM in the Livingston Student Center MPR for a night of dancing, live music, and food. Free beginner lesson from 8:00–8:30 PM, then open dancing until midnight. No partner needed — bring your friends!
 
-#RutgersAI #MachineLearning #LLMs`
+#RutgersSalsa #SalsaNight #RutgersSocial`
 	},
 	{
-		organization: '@rutgerscyber',
-		link: 'https://www.instagram.com/p/CzRutgersCyber05/',
-		caption: `🔐 Capture the Flag Night! Join the Rutgers Cybersecurity Club next Friday at 6:00 PM in the CoRE Building, Room 101 for a beginner-friendly CTF competition. Teams of up to 4, 3 hours of challenges, and pizza included. No experience necessary — sign up at the link in our bio.
+		organization: '@rutgerscab',
+		link: 'https://www.instagram.com/p/CzRutgersCAB05/',
+		caption: `✨ CAB's Spring Formal is this Friday from 8:00 PM to 12:00 AM at the Hyatt Regency New Brunswick. Live DJ, dancing, dessert bar, and a photo booth. Semi-formal attire encouraged. Tickets at the link in our bio — see you on the dance floor!
 
-#RutgersCyber #CTF #InfoSec`
+#RutgersCAB #SpringFormal #RutgersAfterDark`
 	},
 	{
-		organization: '@gdg_rutgers',
-		link: 'https://www.instagram.com/p/CzRutgersGDG06/',
-		caption: `☁️ Build with Firebase: a hands-on workshop with the Google Developer Group. Next Monday at 6:00 PM in Hill Center, Room 116. Learn authentication, Firestore, and deploying to the cloud in just 2 hours. Laptops required — register today!
+		organization: '@rufootball',
+		link: 'https://www.instagram.com/p/CzRutgersFootball06/',
+		caption: `🏈 Homecoming is here! Rutgers Football takes on Penn State this Saturday at 3:30 PM at SHI Stadium. Gates open at 1:30 PM — come early for the tailgate and wear scarlet. Student tickets are available at the link in our bio. Let's pack the stadium!
 
-#GDGRutgers #Firebase #WebDev`
+#RutgersFootball #Homecoming #RU`
 	},
 	{
-		organization: '@rutgersacmw',
-		link: 'https://www.instagram.com/p/CzRutgersACMW07/',
-		caption: `📄 Resume Review & Mock Interviews with ACM-W! Next Wednesday at 7:30 PM in the Busch Student Center, Room 115. Get feedback from upperclassmen and industry mentors, and practice behavioral interviews. The session runs 2 hours. Bring a printed copy of your resume.
+		organization: '@rutgersmbb',
+		link: 'https://www.instagram.com/p/CzRutgersMBB07/',
+		caption: `🏀 Men's Basketball is back at Jersey Mike's Arena! Rutgers hosts Michigan this Wednesday at 7:00 PM. Doors open at 5:30 PM. The student section fills up fast — arrive early and bring the noise. Tickets at the link in our bio.
 
-#ACMW #Rutgers #CareerPrep`
+#RutgersMBB #Basketball #RUGameDay`
 	},
 	{
 		organization: '@rutgerscareers',
