@@ -36,7 +36,7 @@ describe.skipIf(!process.env.RUN_LIVE_API_TEST)('createInstaEvents route (live)'
 			console.log('Saved row:', JSON.stringify(saved, null, 2));
 			expect(saved?.name).toBe(body.event.name);
 		} finally {
-			if (eid) {
+			if (eid && !process.env.KEEP_LIVE_API_TEST_ROW) {
 				await supabaseAdmin.from('Event').delete().eq('eid', eid);
 			}
 		}
