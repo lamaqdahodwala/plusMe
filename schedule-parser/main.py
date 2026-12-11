@@ -1,76 +1,98 @@
-from app.detection.event_regions import (
-    detect_event_regions,
-    assign_text_to_regions,
-    build_event_candidates,
-)
 
-from app.interpretation.event_pipeline import (
-    process_event_candidates,
-)
+import json
+from pathlib import Path
 
-from app.preprocessing.images import preprocess_image
-from app.ocr.engine import OCREngine
-from app.ingestion.loaders import load_document
+from app.pipeline import process_document
 
-from app.detection.calendar_columns import detect_weekday_columns
-
-from app.interpretation.course_grouper import group_courses
 
 def main():
 
-    pages, metadata = load_document("dataset/raw/images/528560125_777765724756524_866849540196552192_n.png")
-
-
-    image = pages[0]
-    
-    # 2. Preprocess
-    processed = preprocess_image(image)
-    enhanced_image = processed["enhanced"]
-
-    # 3. OCR
-    ocr_engine = OCREngine()
-    ocr_result = ocr_engine.extract_text(enhanced_image)
-    text_blocks = ocr_result["text_blocks"]
-
-    # 4. Detect weekday columns
-    weekday_columns = detect_weekday_columns(text_blocks)
-
-    print("\nDETECTED WEEKDAY COLUMNS")
-    for column in weekday_columns:
-        print(column)
-        
-    # 5. Detect visual event regions
-    regions, mask = detect_event_regions(
-        processed["enlarged_bgr"]
-    )
-    print("\nDETECTED EVENT REGIONS")
-    print(f"Found {len(regions)} regions")
-        
-    # 6. Assign OCR text to detected regions
-    assigned_regions = assign_text_to_regions(
-        regions,
-        text_blocks,
+    file_path = (
+        "dataset/raw/images/"
+        "528560125_777765724756524_866849540196552192_n.png"
     )
 
-    # 7. Build event candidates
-    candidates = build_event_candidates(
-        assigned_regions,
-        weekday_columns,
+    result = process_document(file_path)
+
+    print("\nVALIDATED FINAL SCHEDULE")
+
+    print(
+        result["schedule"].model_dump_json(
+            indent=2
+        )
     )
 
-    # 8. Parse candidates
-    parsed_events = process_event_candidates(candidates)
+    print("\nDOCUMENT CLASSIFICATION")
+    print(
+        json.dumps(
+            result["document_type"],
+            indent=2,
+            ensure_ascii=False,
+        )
+    )
 
-    for event in parsed_events:
-        print("\nEXTRACTED EVENT")
-        print(event)
-        
-    courses = group_courses(parsed_events)
+    print("\nPAGE RESULTS")
+
+    for page in result["pages"]:
+        print(page)
+
+    print("\nEXTRACTED EVENTS")
+
+    for event in result["events"]:
+        print(json.dumps(
+            event,
+            indent=2,
+            ensure_ascii=False,
+        ))
 
     print("\nGROUPED COURSES")
 
-    for course in courses:
-        print(course)
+    for course in result["courses"]:
+        print(json.dumps(
+            course,
+            indent=2,
+            ensure_ascii=False,
+        ))
+
+    print("\nPROCESSING NOTES")
+
+    for note in result["notes"]:
+        print("-", note)
+
+    # Convert the Pydantic schedule into a dictionary.
+    output = {
+        **result,
+        "schedule": result["schedule"].model_dump(),
+    }
+
+    output_path = Path(
+        "dataset/processed/pipeline_output.json"
+    )
+
+    output_path.parent.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    with open(output_path, "w", encoding="utf-8") as file:
+        json.dump(
+            output,
+            file,
+            indent=2,
+            ensure_ascii=False,
+        )
+
+    print("\nVALIDATED FINAL SCHEDULE")
+
+    print(
+        json.dumps(
+            output["schedule"],
+            indent=2,
+            ensure_ascii=False,
+        )
+    )
+
+    print(f"\nSaved output to {output_path}")
 
 
 if __name__ == "__main__":

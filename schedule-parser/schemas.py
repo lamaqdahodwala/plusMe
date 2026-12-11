@@ -15,6 +15,16 @@ Weekday = Literal[
 ]
 
 
+EventType = Literal[
+    "class",
+    "asynchronous",
+    "travel",
+    "personal",
+    "extracurricular",
+    "unknown",
+]
+
+
 class BoundingBox(BaseModel):
     x: float
     y: float
@@ -22,16 +32,9 @@ class BoundingBox(BaseModel):
     height: float
 
 
-# --------------------------------------------------
 # UNIVERSAL DOCUMENT EXTRACTION
-# --------------------------------------------------
 
 class ExtractedItem(BaseModel):
-    """
-    Represents any schedule-related information
-    extracted from a document, before classification.
-    """
-
     title: str
 
     course_code: Optional[str] = None
@@ -59,13 +62,6 @@ class ExtractedItem(BaseModel):
 
 
 class DocumentExtraction(BaseModel):
-    """
-    Raw structured information extracted from
-    an entire schedule document.
-
-    Items have not yet been classified.
-    """
-
     institution: Optional[str] = None
     semester: Optional[str] = None
     academic_year: Optional[str] = None
@@ -79,9 +75,7 @@ class DocumentExtraction(BaseModel):
     )
 
 
-# --------------------------------------------------
-# CLASSIFIED SCHEDULE MODELS
-# --------------------------------------------------
+# CLASS MEETING
 
 class ClassMeeting(BaseModel):
     course_name: str
@@ -99,6 +93,7 @@ class ClassMeeting(BaseModel):
     meeting_type: Optional[str] = None
 
     confidence: float = Field(
+        default=0.0,
         ge=0,
         le=1,
     )
@@ -108,11 +103,30 @@ class ClassMeeting(BaseModel):
     bounding_box: Optional[BoundingBox] = None
 
 
-class CalendarEvent(BaseModel):
-    """
-    Represents a classified calendar event.
-    """
+# GROUPED COURSE
 
+class Course(BaseModel):
+    course_name: str
+
+    course_code: Optional[str] = None
+    section_number: Optional[str] = None
+    index_number: Optional[str] = None
+
+    location: Optional[str] = None
+
+    meetings: list[ClassMeeting] = Field(
+        default_factory=list
+    )
+
+    meeting_count: int = Field(
+        default=0,
+        ge=0,
+    )
+
+
+# GENERAL CALENDAR EVENT
+
+class CalendarEvent(BaseModel):
     title: str
 
     day: Optional[Weekday] = None
@@ -122,13 +136,7 @@ class CalendarEvent(BaseModel):
 
     location: Optional[str] = None
 
-    event_type: Literal[
-        "class",
-        "asynchronous",
-        "travel",
-        "personal",
-        "unknown",
-    ] = "unknown"
+    event_type: EventType = "unknown"
 
     confidence: float = Field(
         default=0.0,
@@ -142,17 +150,23 @@ class CalendarEvent(BaseModel):
 
     raw_text: Optional[str] = None
 
+    classification_reason: Optional[str] = None
 
-# --------------------------------------------------
+    is_recurring: bool = False
+
+    recurrence_days: list[Weekday] = Field(
+        default_factory=list
+    )
+
+
 # FINAL SCHEDULE
-# --------------------------------------------------
 
 class ScheduleExtraction(BaseModel):
     institution: Optional[str] = None
     semester: Optional[str] = None
     academic_year: Optional[str] = None
 
-    classes: list[ClassMeeting] = Field(
+    courses: list[Course] = Field(
         default_factory=list
     )
 
@@ -168,10 +182,14 @@ class ScheduleExtraction(BaseModel):
         default_factory=list
     )
 
+    # Legacy compatibility.
+    # New pipeline code should use courses.
+    classes: list[ClassMeeting] = Field(
+        default_factory=list
+    )
 
-# --------------------------------------------------
+
 # LEGACY RUTGERS PARSER MODELS
-# --------------------------------------------------
 
 class DayExtraction(BaseModel):
     classes: list[ClassMeeting] = Field(

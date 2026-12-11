@@ -64,6 +64,7 @@ def group_courses(events):
                 "end_time": event.get("end_time"),
                 "bounding_box": event.get("bounding_box"),
                 "needs_review": event.get("needs_review", False),
+                "confidence": event.get("classification_confidence", 0.0),
             })
 
         meetings.sort(

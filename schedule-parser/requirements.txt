@@ -5,3 +5,6 @@ Pillow
 numpy
 opencv-python
 rapidocr-onnxruntime
+fastapi
+uvicorn[standard]
+python-multipart

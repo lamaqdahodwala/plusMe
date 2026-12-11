@@ -53,5 +53,12 @@ function isoWeekday(utcDay: number): number {
 }
 
 function toItem(block: ScheduleBlockRow, id: string, start: Date, end: Date): ScheduleItem {
-	return { id, title: block.title, kind: 'class', start, end, location: null };
+    return {
+        id,
+        title: block.title,
+        kind: 'class',
+        start,
+        end,
+        location: block.location
+    };
 }

@@ -13,7 +13,8 @@ const calculus: ScheduleBlockRow = {
 	recur_end_date: '2026-12-15',
 	start_time: '10:20:00',
 	end_time: '11:40:00',
-	timezone: 'America/New_York'
+	timezone: 'America/New_York',
+	location: null
 };
 
 const range = (start: string, end: string) => ({ start: new Date(start), end: new Date(end) });

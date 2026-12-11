@@ -10,8 +10,8 @@ import json
 from pathlib import Path
 
 from app.detection.calendar_columns import (
-    detect_calendar_columns,
-    assign_event_days,
+    detect_weekday_columns,
+    assign_day_to_block,
 )
 
 IMAGE_PATH = (
@@ -58,7 +58,7 @@ def main():
         events.append(extracted)
 
     # Detect weekday columns.
-    columns = detect_calendar_columns(page_ocr)
+    columns = detect_weekday_columns(page_ocr)
 
     print("\nDETECTED WEEKDAY COLUMNS")
 
@@ -66,7 +66,7 @@ def main():
         print(column)
 
     # Assign weekdays to extracted events.
-    events = assign_event_days(events, columns)
+    events = assign_day_to_block(events, columns)
 
     output_path = Path("dataset/processed/extracted_events.json")
 

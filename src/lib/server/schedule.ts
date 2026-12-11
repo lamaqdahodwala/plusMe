@@ -3,7 +3,7 @@ import type { EventRow, ScheduleBlockRow } from '#lib/schedule/types.ts';
 
 const EVENT_COLUMNS = 'eid, name, address, startTime, duration';
 const BLOCK_COLUMNS =
-	'seid, title, type, once_start, once_end, days_of_week, recur_start_date, recur_end_date, start_time, end_time, timezone';
+    'seid, title, type, once_start, once_end, days_of_week, recur_start_date, recur_end_date, start_time, end_time, timezone, location';
 
 /** Events the user has signed up for, via the EventAttendance join table. */
 export async function fetchSignedUpEvents(
