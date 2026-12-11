@@ -32,7 +32,17 @@ export async function load({ locals }) {
 		console.error('Error fetching events:', error.message);
 	}
 
+	const { data: attendance, error: attendanceError } = await locals.supabase
+		.from('EventAttendance')
+		.select('eid')
+		.eq('uid', user.id);
+
+	if (attendanceError) {
+		console.error('Could not load RSVPs:', attendanceError.message);
+	}
+
 	return {
-		events: events ?? []
+		events: events ?? [],
+		attendingEids: (attendance ?? []).map((row) => row.eid)
 	};
 }
