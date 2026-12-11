@@ -9,6 +9,7 @@
 	import { eventsToItems } from '#lib/schedule/events.ts';
 	import { periodLabel, shiftAnchor, visibleRange } from '#lib/schedule/navigation.ts';
 	import type { ScheduleView } from '#lib/schedule/types.ts';
+	import { invalidateAll } from '$app/navigation';
 
 	let { data } = $props();
 	let showImport = $state(false);
@@ -84,6 +85,8 @@
 				throw new Error(result.error ?? 'Schedule parsing failed.');
 			}
 
+			console.log('PARSED SCHEDULE:', JSON.stringify(result, null, 2));
+
 			parsedSchedule = result;
 		} catch (error) {
 			parseError =
@@ -94,6 +97,84 @@
 			isParsing = false;
 		}
 	}
+
+
+let isSavingSchedule = false;
+let saveError = '';
+let saveSuccess = '';
+
+async function saveParsedSchedule() {
+    if (!parsedSchedule?.schedule?.courses?.length) return;
+
+    isSavingSchedule = true;
+    saveError = '';
+    saveSuccess = '';
+
+	const weekdayMap: Record<string, number> = {
+		Monday: 1,
+		Tuesday: 2,
+		Wednesday: 3,
+		Thursday: 4,
+		Friday: 5,
+		Saturday: 6,
+		Sunday: 7
+	};
+
+	const semesterStart = '2026-09-01';
+	const semesterEnd = '2026-12-10';
+
+    try {
+        const timezone =
+            Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+        const blocks = parsedSchedule.schedule.courses.flatMap((course) =>
+            (course.meetings ?? []).map((meeting) => ({
+                title: course.course_name,
+                days_of_week: [weekdayMap[meeting.day]],
+				recur_start_date: semesterStart,
+				recur_end_date: semesterEnd,
+                start_time: meeting.start_time,
+                end_time: meeting.end_time,
+                location: meeting.location ?? course.location ?? null,
+                timezone
+            }))
+        );
+
+        if (blocks.length === 0) {
+            throw new Error('No class meetings were found to save.');
+        }
+
+        const response = await fetch('/api/schedule/save', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ blocks })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error ?? 'Could not save schedule.');
+        }
+
+        saveSuccess = result.inserted > 0
+			? `Added ${result.inserted} meetings to your calendar!`
+			: 'All meetings were already in your calendar!';
+
+		// Refresh calendar data and close the popup.
+		await invalidateAll();
+		showImport = false;
+		} catch (error) {
+			saveError =
+				error instanceof Error
+					? error.message
+					: 'Could not save your schedule.';
+		} finally {
+			isSavingSchedule = false;
+		}
+	}
+
 </script>
 
 <svelte:head>
@@ -111,7 +192,11 @@
 			<button
 				type="button"
 				class="rounded-full bg-[#8065bd] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#6e53a8]"
-				onclick={() => (showImport = true)}
+				onclick={() => {
+					showImport = true;
+					saveError = '';
+					saveSuccess = '';
+				}}
 			>
 				+ Import Schedule
 			</button>
@@ -275,6 +360,24 @@
 									<pre class="max-h-40 overflow-y-auto whitespace-pre-wrap rounded-lg bg-slate-100 p-3 text-xs">{JSON.stringify(parsedSchedule.notes ?? parsedSchedule.schedule?.notes ?? [], null, 2)}</pre>
 								</div>
 							{/if}
+							<div class="mt-5 border-t border-slate-200 pt-4">
+								<button
+									type="button"
+									onclick={saveParsedSchedule}
+									disabled={isSavingSchedule}
+									class="w-full rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+								>
+									{isSavingSchedule ? 'Adding to Calendar...' : 'Confirm & Add to Calendar'}
+								</button>
+
+								{#if saveSuccess}
+									<p class="mt-3 text-sm text-green-600">{saveSuccess}</p>
+								{/if}
+
+								{#if saveError}
+									<p class="mt-3 text-sm text-red-600">{saveError}</p>
+								{/if}
+							</div>
 						</div>
 					{/if}
 
