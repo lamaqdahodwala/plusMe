@@ -38,6 +38,32 @@ export const actions: Actions = {
 			return fail(500, { success: false, message: 'Could not save your RSVP.' });
 		}
 
-		return { success: true, eid };
+		return { success: true, attending: true, eid };
+	},
+
+	unrsvp: async ({ locals, request }) => {
+		const { user } = await locals.safeGetSession();
+		if (!user) {
+			return fail(401, { success: false, message: 'Please log in to RSVP.' });
+		}
+
+		const formData = await request.formData();
+		const eid = formData.get('eid')?.toString().trim();
+		if (!eid) {
+			return fail(400, { success: false, message: 'Missing event.' });
+		}
+
+		const { error } = await supabaseAdmin
+			.from('EventAttendance')
+			.delete()
+			.eq('uid', user.id)
+			.eq('eid', eid);
+
+		if (error) {
+			console.error('Could not remove RSVP:', error.message);
+			return fail(500, { success: false, message: 'Could not update your RSVP.' });
+		}
+
+		return { success: true, attending: false, eid };
 	}
 };

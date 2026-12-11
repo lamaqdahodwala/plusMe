@@ -1,7 +1,7 @@
 <script>
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { supabase } from '#lib/supabase/client.js';
+	import { supabase } from '#lib/supabase/publicClient.js';
 	import EventCard from '#lib/components/EventCard.svelte';
 
 	let { data } = $props();

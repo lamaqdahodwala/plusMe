@@ -2,7 +2,7 @@
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { untrack } from 'svelte';
 
-	type RsvpSuccess = { success: true; eid: string };
+	type RsvpSuccess = { success: true; attending: boolean; eid: string };
 	type RsvpFailure = { success: false; message: string };
 
 	let { eventId, attending = false }: { eventId: string; attending?: boolean } = $props();
@@ -19,8 +19,9 @@
 			pending = false;
 
 			if (result.type === 'success') {
-				rsvped = true;
-				message = 'You are going!';
+				const attending = result.data?.attending ?? !rsvped;
+				rsvped = attending;
+				message = attending ? 'You are going!' : 'Removed from your schedule.';
 			} else if (result.type === 'failure') {
 				message = result.data?.message ?? 'Could not RSVP.';
 			} else if (result.type === 'error') {
@@ -30,10 +31,15 @@
 	};
 </script>
 
-<form method="POST" action="/schedule?/rsvp" use:enhance={handleEnhance} class="rsvp-form">
+<form
+	method="POST"
+	action={rsvped ? '/schedule?/unrsvp' : '/schedule?/rsvp'}
+	use:enhance={handleEnhance}
+	class="rsvp-form"
+>
 	<input type="hidden" name="eid" value={eventId} />
-	<button type="submit" disabled={rsvped || pending}>
-		{rsvped ? 'Going' : pending ? 'Saving…' : '+me'}
+	<button type="submit" disabled={pending} aria-pressed={rsvped} class={{ going: rsvped }}>
+		{pending ? 'Saving…' : rsvped ? 'Going' : '+me'}
 	</button>
 	{#if message}
 		<p class="rsvp-message" role="status">{message}</p>
@@ -65,6 +71,15 @@
 
 	.rsvp-form button:hover:not(:disabled) {
 		background: #52298a;
+	}
+
+	.rsvp-form button.going {
+		background: #f1eaff;
+		color: #6535a8;
+	}
+
+	.rsvp-form button.going:hover:not(:disabled) {
+		background: #e5d9fb;
 	}
 
 	.rsvp-form button:disabled {
