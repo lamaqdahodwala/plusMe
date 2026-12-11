@@ -1,4 +1,4 @@
-import { supabase } from '#lib/supabase/client';
+import { supabase } from '#lib/supabase/publicClient.js';
 const DB_NAME = 'PlusMeSecureStorage';
 const DB_VERSION = 1;
 const STORE_NAME = 'crypto_keys';
